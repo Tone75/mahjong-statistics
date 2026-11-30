@@ -1,0 +1,17 @@
+# Python environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Jupyter temporary checkpoints
+.ipynb_checkpoints/
+
+# Local verification reruns & notebook temporary outputs
+**/rerun_results/
+**/outputs/
+
+# OS metadata
+.DS_Store
+Thumbs.db

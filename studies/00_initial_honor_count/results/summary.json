@@ -1,0 +1,88 @@
+{
+  "experiment": "00_initial_honor_count",
+  "generator": "RiichiEnv",
+  "riichienv_version": "0.4.11",
+  "python_version": "3.12.13",
+  "numpy_version": "2.3.5",
+  "matplotlib_version": "3.10.8",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "sample_size": 100000,
+  "seed_start_inclusive": 20261130,
+  "seed_end_inclusive": 20361129,
+  "sampling_unit": "one fresh seeded four-player game, player 1 initial 13 tiles",
+  "game_mode": "4p-red-single",
+  "dealer": 0,
+  "player_id": 1,
+  "actions_taken": 0,
+  "n_total_tiles": 136,
+  "n_honor_tiles": 28,
+  "n_hand_tiles": 13,
+  "physical_honor_tile_ids": [
+    108,
+    135
+  ],
+  "mean_theory": 2.676470588235294,
+  "mean_empirical": 2.6729,
+  "variance_theory": 1.9365051903114185,
+  "variance_empirical_unbiased": 1.9257848478484785,
+  "mean_standard_error": 0.004388376519680688,
+  "mean_normal_95_interval": [
+    2.6642989400708244,
+    2.6815010599291753
+  ],
+  "events": {
+    "no_honors": {
+      "successes": 4246,
+      "n": 100000,
+      "empirical_probability": 0.04246,
+      "theoretical_probability": 0.04256726088188026,
+      "wilson_95_lower": 0.04122774493971285,
+      "wilson_95_upper": 0.04372740613134964
+    },
+    "two_or_three_honors": {
+      "successes": 53516,
+      "n": 100000,
+      "empirical_probability": 0.53516,
+      "theoretical_probability": 0.5317773054941816,
+      "wilson_95_lower": 0.5320674048726465,
+      "wilson_95_upper": 0.5382498939172767
+    },
+    "at_least_five_honors": {
+      "successes": 9752,
+      "n": 100000,
+      "empirical_probability": 0.09752,
+      "theoretical_probability": 0.09871086802381177,
+      "wilson_95_lower": 0.09569671874180559,
+      "wilson_95_upper": 0.09937420227729928
+    },
+    "at_least_six_honors": {
+      "successes": 2696,
+      "n": 100000,
+      "empirical_probability": 0.02696,
+      "theoretical_probability": 0.027195989009077007,
+      "wilson_95_lower": 0.025974165236579368,
+      "wilson_95_upper": 0.027982176640973203
+    }
+  },
+  "maximum_absolute_probability_difference": 0.003218776945972557,
+  "total_variation_distance": 0.0034344884132267582,
+  "generation_and_csv_seconds_this_environment": 5.435635250003543,
+  "reproducibility_prefix_hands_checked": 1000,
+  "raw_data_sha256": "8f2601620c77127dd814581376f13ce5afef698e8483988c39d5b6b2b06fa43f",
+  "checks": {
+    "all_hands_have_13_distinct_physical_tiles": true,
+    "all_tile_ids_in_0_to_135": true,
+    "same_seed_repeats_same_hand_in_prefix": true,
+    "theory_probability_mean_variance_consistent": true,
+    "counts_sum_to_sample_size": true
+  },
+  "limits": [
+    "Only initial deal generation is measured; no complete games were simulated.",
+    "One seat per fresh seed avoids treating dependent hands in one deal as independent.",
+    "Distinct pseudorandom seeds are treated as independent simulation trials.",
+    "Honor count alone does not measure hand quality, strategic value, or player strength.",
+    "Theoretical agreement for this statistic is not a validation of every rule or the RNG.",
+    "Wilson intervals are individual 95% intervals, not simultaneous intervals."
+  ],
+  "chart_font": "Hiragino Sans"
+}
