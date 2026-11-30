@@ -22,7 +22,6 @@ import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib import font_manager
 from riichienv import RiichiEnv
 
 
@@ -81,86 +80,30 @@ def event_summary(counts: np.ndarray, theory: np.ndarray, ks: list[int]) -> dict
     }
 
 
-JAPANESE_FONT_CANDIDATES = (
-    "Noto Sans CJK JP",
-    "Hiragino Sans",
-    "Hiragino Kaku Gothic ProN",
-    "BIZ UDGothic",
-    "YuGothic",
-    "IPAexGothic",
-)
-
-
-def select_chart_font() -> tuple[str, bool]:
-    available_fonts = {font.name for font in font_manager.fontManager.ttflist}
-    for candidate in JAPANESE_FONT_CANDIDATES:
-        if candidate in available_fonts:
-            return candidate, True
-    return "DejaVu Sans", False
-
-
-def draw_chart(counts: np.ndarray, theory: np.ndarray, output: Path) -> str:
+def draw_chart(counts: np.ndarray, theory: np.ndarray, output: Path) -> None:
     n = int(counts.sum())
-    font_name, japanese = select_chart_font()
-    riichienv_version = importlib.metadata.version("riichienv")
-    plt.rcParams.update({
-        "font.family": font_name,
-        "font.size": 11,
-        "axes.unicode_minus": False,
-        "svg.fonttype": "none",
-        "figure.facecolor": "#F7F9FC",
-        "axes.facecolor": "#F7F9FC",
-        "text.color": "#182A3A",
-        "axes.labelcolor": "#182A3A",
-        "xtick.color": "#4C6174",
-        "ytick.color": "#4C6174",
-    })
     empirical = counts / n
     # Display k = 0..7, then pool k >= 8. The CSV retains all k = 0..13.
     display_emp = np.r_[empirical[:8], empirical[8:].sum()]
     display_theory = np.r_[theory[:8], theory[8:].sum()]
     labels = [str(k) for k in range(8)] + ["8+"]
-    fig, ax = plt.subplots(figsize=(12, 7.2), layout="constrained")
-    fig.set_constrained_layout_pads(w_pad=0.3, h_pad=0.3)
-    x = np.arange(9)
-    ax.bar(x, display_emp * 100, color="#187D8D", width=0.58,
-           label=f"RiichiEnv: {n:,} hands", zorder=2)
-    ax.scatter(x, display_theory * 100, color="#E37D43", s=64,
-               edgecolor="white", linewidth=1.2, zorder=4,
-               label="Hypergeometric reference")
-    for position, value in zip(x, display_emp):
-        ax.text(position, value * 100 + 0.72, f"{value * 100:.2f}%",
-                ha="center", va="bottom", fontsize=10, color="#182A3A")
-    ax.set_xticks(x, labels)
-    ax.set_ylim(0, 33)
-    ax.set_yticks(np.arange(0, 31, 5), [f"{k}%" for k in range(0, 31, 5)])
-    ax.set_axisbelow(True)
-    ax.grid(axis="y", color="#DCE4EA", linewidth=0.8)
-    ax.spines[["top", "right", "left"]].set_visible(False)
-    ax.spines["bottom"].set_color("#CBD6DE")
-    ax.tick_params(axis="both", length=0)
-    if japanese:
-        ax.set_title("配牌13枚に、字牌は何枚入る？", fontsize=24,
-                     fontweight="bold", loc="left", pad=38)
-        ax.text(0, 1.045, f"四人麻雀・子の初期配牌を{n:,}回生成。点は理論値、棒は実測値。",
-                transform=ax.transAxes, fontsize=12, color="#4C6174")
-        ax.set_xlabel("字牌の枚数（8+ は8枚以上）", labelpad=12)
-        ax.set_ylabel("配牌全体に占める割合", labelpad=12)
-        footer = f"RiichiEnv {riichienv_version} / 1 seed = 1 hand / player 1 / dealer 0 / no actions"
-    else:
-        ax.set_title("How many honors are in 13 starting tiles?", fontsize=22,
-                     fontweight="bold", loc="left", pad=38)
-        ax.text(0, 1.045, f"{n:,} non-dealer hands. Dots: theory. Bars: simulation.",
-                transform=ax.transAxes, fontsize=12, color="#4C6174")
-        ax.set_xlabel("Number of honor tiles (8+ = eight or more)", labelpad=12)
-        ax.set_ylabel("Share of initial hands", labelpad=12)
-        footer = f"RiichiEnv {riichienv_version} / 1 seed = 1 hand / player 1 / dealer 0 / no actions"
-    ax.legend(frameon=False, loc="upper right", fontsize=11)
-    fig.supxlabel(footer, fontsize=9, color="#637789")
-    fig.savefig(output / "honor_distribution.png", dpi=180)
-    fig.savefig(output / "honor_distribution.svg")
-    plt.close(fig)
-    return font_name
+    x = np.arange(len(labels))
+
+    with plt.style.context("default"):
+        fig, ax = plt.subplots(figsize=(8, 4.8))
+        ax.bar(x, display_emp * 100, label=f"Observed (n={n:,})")
+        ax.scatter(x, display_theory * 100, color="C1", zorder=3,
+                   label="Theoretical (Hypergeometric)")
+        ax.set_xticks(x, labels)
+        ax.set_ylim(0, 30)
+        ax.set_xlabel("Number of honor tiles (8+ = 8 or more)")
+        ax.set_ylabel("Proportion (%)")
+        ax.legend()
+        fig.tight_layout()
+        fig.savefig(output / "honor_distribution.png", dpi=150)
+        with matplotlib.rc_context({"svg.fonttype": "none"}):
+            fig.savefig(output / "honor_distribution.svg")
+        plt.close(fig)
 
 
 def main() -> None:
@@ -274,8 +217,7 @@ def main() -> None:
             "Wilson intervals are individual 95% intervals, not simultaneous intervals.",
         ],
     }
-    chart_font = draw_chart(counts, theory, args.output)
-    summary["chart_font"] = chart_font
+    draw_chart(counts, theory, args.output)
     (args.output / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(summary, ensure_ascii=False, indent=2))
 

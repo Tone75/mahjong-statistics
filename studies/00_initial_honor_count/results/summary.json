@@ -66,7 +66,7 @@
   },
   "maximum_absolute_probability_difference": 0.003218776945972557,
   "total_variation_distance": 0.0034344884132267582,
-  "generation_and_csv_seconds_this_environment": 5.435635250003543,
+  "generation_and_csv_seconds_this_environment": 5.280437416018685,
   "reproducibility_prefix_hands_checked": 1000,
   "raw_data_sha256": "8f2601620c77127dd814581376f13ce5afef698e8483988c39d5b6b2b06fa43f",
   "checks": {
@@ -83,6 +83,5 @@
     "Honor count alone does not measure hand quality, strategic value, or player strength.",
     "Theoretical agreement for this statistic is not a validation of every rule or the RNG.",
     "Wilson intervals are individual 95% intervals, not simultaneous intervals."
-  ],
-  "chart_font": "Hiragino Sans"
+  ]
 }
