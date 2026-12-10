@@ -1,0 +1,2 @@
+# Keep reference bytes stable across Git line-ending settings.
+results/* -text
